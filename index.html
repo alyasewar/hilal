@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ramadan Crescent Visibility</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="hero">
+        <div class="hero-text">
+          <p class="eyebrow">International Crescent Observations</p>
+          <h1>Ramadan Crescent Visibility Atlas</h1>
+          <p class="lede">
+            Browse historic observations, compare visibility zones, and inspect predicted
+            crescent appearances around the globe.
+          </p>
+        </div>
+        <div class="hero-card">
+          <div class="card-header">
+            <span>Ramadan 1447</span>
+            <span class="status">Live model</span>
+          </div>
+          <div class="card-metric">
+            <h2>Abu Dhabi</h2>
+            <p>Predicted visibility window: Feb 18–19, 2026</p>
+          </div>
+          <div class="card-details">
+            <div>
+              <p class="label">Latest model</p>
+              <p class="value">RF + SVM ensemble</p>
+            </div>
+            <div>
+              <p class="label">Data coverage</p>
+              <p class="value">ICOP observations</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="controls">
+        <div>
+          <label for="month">Hijri month</label>
+          <select id="month">
+            <option value="1">Muharram</option>
+            <option value="2">Safar</option>
+            <option value="3">Rabi' al-Awwal</option>
+            <option value="4">Rabi' al-Thani</option>
+            <option value="5">Jumada al-Ula</option>
+            <option value="6">Jumada al-Thani</option>
+            <option value="7">Rajab</option>
+            <option value="8">Sha'ban</option>
+            <option value="9" selected>Ramadan</option>
+            <option value="10">Shawwal</option>
+            <option value="11">Dhu al-Qi'dah</option>
+            <option value="12">Dhu al-Hijjah</option>
+          </select>
+        </div>
+        <div>
+          <label for="year">Hijri year</label>
+          <select id="year">
+            <option>1441</option>
+            <option>1442</option>
+            <option>1443</option>
+            <option>1444</option>
+            <option>1445</option>
+            <option>1446</option>
+            <option selected>1447</option>
+          </select>
+        </div>
+        <button class="ghost" id="apply">Apply</button>
+      </section>
+
+      <section class="map-section">
+        <div class="map-shell">
+          <div class="map-header">
+            <h2>Global visibility map</h2>
+            <p class="map-subtitle">Green: visible by eye • Magenta: telescope • Blue: telescope only • Red: not visible</p>
+          </div>
+          <div class="map-grid">
+            <div class="map-panel">
+              <div class="map" id="map">
+                <div class="glow"></div>
+                <div class="moon"></div>
+                <svg class="world" viewBox="0 0 1000 520" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="land" x1="0" x2="1" y1="0" y2="1">
+                      <stop offset="0" stop-color="#3a4258" />
+                      <stop offset="1" stop-color="#1f2535" />
+                    </linearGradient>
+                  </defs>
+                  <path class="continent" d="M64 152 L178 120 L246 142 L282 188 L260 244 L196 248 L140 226 L92 212 Z" />
+                  <path class="continent" d="M220 268 L304 264 L356 306 L332 382 L276 414 L218 382 L198 322 Z" />
+                  <path class="continent" d="M420 128 L476 112 L538 132 L562 170 L520 186 L470 176 L432 152 Z" />
+                  <path class="continent" d="M442 186 L516 192 L556 248 L530 338 L456 382 L396 312 L404 236 Z" />
+                  <path class="continent" d="M574 122 L704 114 L820 170 L844 242 L770 300 L686 276 L612 222 Z" />
+                  <path class="continent" d="M710 310 L794 304 L840 354 L820 408 L742 412 L694 368 Z" />
+                  <path class="continent" d="M812 392 L892 402 L936 448 L900 490 L822 468 Z" />
+                  <path class="continent" d="M78 88 L148 72 L218 78 L244 98 L168 104 L102 100 Z" />
+                  <path class="continent" d="M920 92 L970 110 L964 142 L918 132 Z" />
+                  <path class="continent" d="M62 338 L120 334 L150 362 L124 386 L70 374 Z" />
+                  <g class="graticule">
+                    <line x1="0" y1="130" x2="1000" y2="130" />
+                    <line x1="0" y1="260" x2="1000" y2="260" />
+                    <line x1="0" y1="390" x2="1000" y2="390" />
+                    <line x1="150" y1="0" x2="150" y2="520" />
+                    <line x1="320" y1="0" x2="320" y2="520" />
+                    <line x1="500" y1="0" x2="500" y2="520" />
+                    <line x1="680" y1="0" x2="680" y2="520" />
+                    <line x1="850" y1="0" x2="850" y2="520" />
+                  </g>
+                </svg>
+                <div class="zone zone-green"></div>
+                <div class="zone zone-magenta"></div>
+                <div class="zone zone-blue"></div>
+                <div class="zone zone-red"></div>
+                <div class="pin pin-uae">
+                  <span></span>
+                  <p>UAE</p>
+                </div>
+                <div class="pin pin-asia">
+                  <span></span>
+                  <p>SE Asia</p>
+                </div>
+                <div class="pin pin-africa">
+                  <span></span>
+                  <p>North Africa</p>
+                </div>
+              </div>
+            </div>
+            <div class="map-panel info">
+              <h3>Observation summary</h3>
+              <ul>
+                <li><span class="dot green"></span>High visibility corridor</li>
+                <li><span class="dot magenta"></span>Expert + optics</li>
+                <li><span class="dot blue"></span>Optics only</li>
+                <li><span class="dot red"></span>No visibility</li>
+              </ul>
+              <div class="note">
+                <p>Model inputs: Moon age, lag, altitude, ARCL/ARCV, DAZ, illumination.</p>
+                <p>Rule: if visible on date D, Ramadan begins D+1.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="insights">
+        <article>
+          <h3>Prediction snapshot</h3>
+          <p>Ramadan 1447 expected to begin when visibility is confirmed after Feb 18, 2026 in the UAE.</p>
+        </article>
+        <article>
+          <h3>Data coverage</h3>
+          <p>ICOP observations across multiple countries, parsed into a unified dataset.</p>
+        </article>
+        <article>
+          <h3>Next steps</h3>
+          <p>Connect the map to live ephemeris updates and ingest new observation reports.</p>
+        </article>
+      </section>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
