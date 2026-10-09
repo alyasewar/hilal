@@ -3,165 +3,325 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Ramadan Crescent Visibility</title>
+    <title>Hilal — lunar crescent visibility atlas</title>
+    <meta
+      name="description"
+      content="Computed first-crescent visibility for any Hijri month: Odeh and Yallop criteria evaluated worldwide from live ephemeris, not a lookup table."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="styles.css" />
   </head>
-  <body>
-    <div class="page">
-      <header class="hero">
-        <div class="hero-text">
-          <p class="eyebrow">International Crescent Observations</p>
-          <h1>Ramadan Crescent Visibility Atlas</h1>
-          <p class="lede">
-            Browse historic observations, compare visibility zones, and inspect predicted
-            crescent appearances around the globe.
-          </p>
-        </div>
-        <div class="hero-card">
-          <div class="card-header">
-            <span>Ramadan 1447</span>
-            <span class="status">Live model</span>
-          </div>
-          <div class="card-metric">
-            <h2>Abu Dhabi</h2>
-            <p>Predicted visibility window: Feb 18–19, 2026</p>
-          </div>
-          <div class="card-details">
-            <div>
-              <p class="label">Latest model</p>
-              <p class="value">RF + SVM ensemble</p>
-            </div>
-            <div>
-              <p class="label">Data coverage</p>
-              <p class="value">ICOP observations</p>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <section class="controls">
-        <div>
-          <label for="month">Hijri month</label>
-          <select id="month">
-            <option value="1">Muharram</option>
-            <option value="2">Safar</option>
-            <option value="3">Rabi' al-Awwal</option>
-            <option value="4">Rabi' al-Thani</option>
-            <option value="5">Jumada al-Ula</option>
-            <option value="6">Jumada al-Thani</option>
-            <option value="7">Rajab</option>
-            <option value="8">Sha'ban</option>
-            <option value="9" selected>Ramadan</option>
-            <option value="10">Shawwal</option>
-            <option value="11">Dhu al-Qi'dah</option>
-            <option value="12">Dhu al-Hijjah</option>
-          </select>
-        </div>
-        <div>
-          <label for="year">Hijri year</label>
-          <select id="year">
-            <option>1441</option>
-            <option>1442</option>
-            <option>1443</option>
-            <option>1444</option>
-            <option>1445</option>
-            <option>1446</option>
-            <option selected>1447</option>
-          </select>
-        </div>
-        <button class="ghost" id="apply">Apply</button>
-      </section>
-
-      <section class="map-section">
-        <div class="map-shell">
-          <div class="map-header">
-            <h2>Global visibility map</h2>
-            <p class="map-subtitle">Green: visible by eye • Magenta: telescope • Blue: telescope only • Red: not visible</p>
-          </div>
-          <div class="map-grid">
-            <div class="map-panel">
-              <div class="map" id="map">
-                <div class="glow"></div>
-                <div class="moon"></div>
-                <svg class="world" viewBox="0 0 1000 520" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="land" x1="0" x2="1" y1="0" y2="1">
-                      <stop offset="0" stop-color="#3a4258" />
-                      <stop offset="1" stop-color="#1f2535" />
-                    </linearGradient>
-                  </defs>
-                  <path class="continent" d="M64 152 L178 120 L246 142 L282 188 L260 244 L196 248 L140 226 L92 212 Z" />
-                  <path class="continent" d="M220 268 L304 264 L356 306 L332 382 L276 414 L218 382 L198 322 Z" />
-                  <path class="continent" d="M420 128 L476 112 L538 132 L562 170 L520 186 L470 176 L432 152 Z" />
-                  <path class="continent" d="M442 186 L516 192 L556 248 L530 338 L456 382 L396 312 L404 236 Z" />
-                  <path class="continent" d="M574 122 L704 114 L820 170 L844 242 L770 300 L686 276 L612 222 Z" />
-                  <path class="continent" d="M710 310 L794 304 L840 354 L820 408 L742 412 L694 368 Z" />
-                  <path class="continent" d="M812 392 L892 402 L936 448 L900 490 L822 468 Z" />
-                  <path class="continent" d="M78 88 L148 72 L218 78 L244 98 L168 104 L102 100 Z" />
-                  <path class="continent" d="M920 92 L970 110 L964 142 L918 132 Z" />
-                  <path class="continent" d="M62 338 L120 334 L150 362 L124 386 L70 374 Z" />
-                  <g class="graticule">
-                    <line x1="0" y1="130" x2="1000" y2="130" />
-                    <line x1="0" y1="260" x2="1000" y2="260" />
-                    <line x1="0" y1="390" x2="1000" y2="390" />
-                    <line x1="150" y1="0" x2="150" y2="520" />
-                    <line x1="320" y1="0" x2="320" y2="520" />
-                    <line x1="500" y1="0" x2="500" y2="520" />
-                    <line x1="680" y1="0" x2="680" y2="520" />
-                    <line x1="850" y1="0" x2="850" y2="520" />
-                  </g>
-                </svg>
-                <div class="zone zone-green"></div>
-                <div class="zone zone-magenta"></div>
-                <div class="zone zone-blue"></div>
-                <div class="zone zone-red"></div>
-                <div class="pin pin-uae">
-                  <span></span>
-                  <p>UAE</p>
-                </div>
-                <div class="pin pin-asia">
-                  <span></span>
-                  <p>SE Asia</p>
-                </div>
-                <div class="pin pin-africa">
-                  <span></span>
-                  <p>North Africa</p>
-                </div>
-              </div>
-            </div>
-            <div class="map-panel info">
-              <h3>Observation summary</h3>
-              <ul>
-                <li><span class="dot green"></span>High visibility corridor</li>
-                <li><span class="dot magenta"></span>Expert + optics</li>
-                <li><span class="dot blue"></span>Optics only</li>
-                <li><span class="dot red"></span>No visibility</li>
-              </ul>
-              <div class="note">
-                <p>Model inputs: Moon age, lag, altitude, ARCL/ARCV, DAZ, illumination.</p>
-                <p>Rule: if visible on date D, Ramadan begins D+1.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="insights">
-        <article>
-          <h3>Prediction snapshot</h3>
-          <p>Ramadan 1447 expected to begin when visibility is confirmed after Feb 18, 2026 in the UAE.</p>
-        </article>
-        <article>
-          <h3>Data coverage</h3>
-          <p>ICOP observations across multiple countries, parsed into a unified dataset.</p>
-        </article>
-        <article>
-          <h3>Next steps</h3>
-          <p>Connect the map to live ephemeris updates and ingest new observation reports.</p>
-        </article>
-      </section>
+  <body data-palette="moonlight">
+    <div class="skyfield" aria-hidden="true">
+      <canvas id="stars"></canvas>
     </div>
 
-    <script src="app.js"></script>
+    <a class="skip" href="#controls">Skip to controls</a>
+
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <defs>
+            <radialGradient id="bm" cx="35%" cy="30%">
+              <stop offset="0" stop-color="#fff4d8" />
+              <stop offset="1" stop-color="#e3a94e" />
+            </radialGradient>
+          </defs>
+          <path
+            d="M22.5 4.2a12 12 0 1 0 0 23.6 14 14 0 0 1 0-23.6Z"
+            fill="url(#bm)"
+          />
+        </svg>
+        <span class="brand-name">Hilal</span>
+        <span class="brand-sub">crescent visibility atlas</span>
+      </div>
+      <nav class="topnav">
+        <a href="#map-card">Atlas</a>
+        <a href="#local">Site report</a>
+        <a href="#cities">Cities</a>
+        <a href="#method">Method</a>
+      </nav>
+    </header>
+
+    <main>
+      <!-- ------------------------------------------------------------ hero -->
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Computed live in your browser</p>
+          <h1>
+            When does the <em>hilāl</em> become<br />
+            visible?
+          </h1>
+          <p class="lede">
+            Pick a Hijri month and a place. This page solves for the conjunction,
+            then sunset and moonset, then the crescent's width and arc of light —
+            and runs the Odeh and Yallop visibility criteria over the whole globe.
+            No lookup tables, no pre-baked dates.
+          </p>
+          <div class="hero-chips" id="heroChips"></div>
+        </div>
+
+        <aside class="verdict" id="verdict" aria-live="polite">
+          <div class="verdict-head">
+            <span class="verdict-label" id="verdictMonth">Ramadan 1447</span>
+            <span class="pill" id="verdictPlace">Abu Dhabi</span>
+          </div>
+          <div class="verdict-main">
+            <p class="verdict-kicker" id="verdictKicker">First night begins</p>
+            <p class="verdict-date" id="verdictDate">—</p>
+            <p class="verdict-note" id="verdictNote">computing…</p>
+          </div>
+          <figure class="moonfig">
+            <canvas id="moonDisc" width="320" height="320"></canvas>
+            <figcaption id="moonCaption">—</figcaption>
+          </figure>
+          <dl class="verdict-stats" id="verdictStats"></dl>
+        </aside>
+      </section>
+
+      <!-- -------------------------------------------------------- controls -->
+      <section class="controls" id="controls" aria-label="Controls">
+        <div class="field">
+          <label for="month">Hijri month</label>
+          <select id="month"></select>
+        </div>
+        <div class="field">
+          <label for="year">Hijri year</label>
+          <select id="year"></select>
+        </div>
+        <div class="field field-wide">
+          <label for="city">Observing site</label>
+          <select id="city"></select>
+        </div>
+        <div class="field">
+          <label for="criterion">Criterion</label>
+          <select id="criterion">
+            <option value="odeh" selected>Odeh 2004 (ICOP)</option>
+            <option value="yallop">Yallop 1997 (q-test)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="palette">Map colours</label>
+          <select id="palette">
+            <option value="moonlight" selected>Moonlight (ordinal)</option>
+            <option value="icop">ICOP convention</option>
+          </select>
+        </div>
+        <div class="field field-coords">
+          <label for="lat">Latitude / longitude</label>
+          <div class="coord-row">
+            <input id="lat" type="number" step="0.01" min="-89" max="89" />
+            <input id="lon" type="number" step="0.01" min="-180" max="180" />
+          </div>
+        </div>
+      </section>
+
+      <!-- ------------------------------------------------------------- map -->
+      <section class="card map-card" id="map-card">
+        <div class="card-head">
+          <div>
+            <h2>Global visibility, evening by evening</h2>
+            <p class="sub" id="mapSub">—</p>
+          </div>
+          <div class="evening-switch" id="eveningSwitch" role="tablist" aria-label="Evening"></div>
+        </div>
+
+        <div class="map-wrap">
+          <div class="map-stage" id="mapStage">
+            <canvas id="zoneCanvas" class="layer zones"></canvas>
+            <svg
+              id="mapSvg"
+              class="layer vector"
+              viewBox="0 0 2000 1000"
+              preserveAspectRatio="none"
+              role="img"
+              aria-labelledby="mapTitle"
+            >
+              <title id="mapTitle">
+                World map of computed lunar crescent visibility
+              </title>
+              <g id="graticule" class="graticule"></g>
+              <g id="landCase" class="land-case"></g>
+              <g id="landLayer" class="land"></g>
+              <g id="borderLayer" class="borders"></g>
+              <g id="contourLayer" class="contours"></g>
+              <g id="markerLayer" class="markers"></g>
+            </svg>
+            <div class="map-tip" id="mapTip" hidden></div>
+            <div class="map-busy" id="mapBusy"><span></span>computing grid…</div>
+          </div>
+
+          <div class="map-side">
+            <div class="legend" id="legend"></div>
+            <p class="legend-note">
+              Each cell is solved independently: local sunset, the following
+              moonset, then the criterion at Yallop's best time. Grey means the
+              Sun or Moon does not set that evening.
+            </p>
+            <button class="ghost" id="tableToggle" aria-expanded="false">
+              Show values as a table
+            </button>
+          </div>
+        </div>
+
+        <div class="map-table" id="mapTable" hidden></div>
+      </section>
+
+      <!-- ------------------------------------------------------ local site -->
+      <section class="split" id="local">
+        <div class="stack">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Western sky at best time</h2>
+                <p class="sub" id="skySub">—</p>
+              </div>
+            </div>
+            <canvas id="skyCanvas" width="920" height="520" role="img"
+              aria-labelledby="skyDesc"></canvas>
+            <p class="visually-hidden" id="skyDesc">
+              Diagram of the Sun below the horizon and the Moon above it,
+              showing the arc of vision, difference in azimuth, and arc of
+              light.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 id="trendTitle">Five evenings in a row</h2>
+                <p class="sub" id="trendSub">—</p>
+              </div>
+            </div>
+            <div class="trend" id="trend"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Numbers for this site</h2>
+              <p class="sub">All times local to the observing site</p>
+            </div>
+          </div>
+          <div class="readout" id="readout"></div>
+        </div>
+      </section>
+
+      <!-- ---------------------------------------------------------- cities -->
+      <section class="card" id="cities">
+        <div class="card-head">
+          <div>
+            <h2>First evening the crescent clears the criterion</h2>
+            <p class="sub" id="citiesSub">—</p>
+          </div>
+        </div>
+        <div class="city-table-wrap">
+          <table class="city-table" id="cityTable">
+            <thead>
+              <tr>
+                <th scope="col">Site</th>
+                <th scope="col">Naked eye</th>
+                <th scope="col">With optics</th>
+                <th scope="col">Lag</th>
+                <th scope="col">Moon age</th>
+                <th scope="col">Value</th>
+                <th scope="col">Zone</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ---------------------------------------------------------- method -->
+      <section class="card method" id="method">
+        <div class="card-head">
+          <div>
+            <h2>How this is worked out</h2>
+            <p class="sub">
+              Every number on this page comes from the four steps below
+            </p>
+          </div>
+        </div>
+        <ol class="steps">
+          <li>
+            <h3>Conjunction</h3>
+            <p>
+              The Moon's and Sun's apparent ecliptic longitudes are differenced
+              and the crossing is found by Newton iteration from Meeus' mean
+              phase. For Ramadan 1447 this lands on
+              <span class="mono" id="methodConj">—</span>.
+            </p>
+          </li>
+          <li>
+            <h3>Sunset, then moonset</h3>
+            <p>
+              Sunset is the instant the Sun's centre reaches −0.833°, which
+              carries refraction and its semi-diameter. Moonset uses
+              0.7275·π − 0.566°, so it tracks the Moon's own parallax. The gap
+              between them is the <strong>lag</strong>.
+            </p>
+          </li>
+          <li>
+            <h3>Geometry at best time</h3>
+            <p>
+              Positions are re-evaluated at sunset + 4⁄9 · lag and reduced to the
+              observer by subtracting their position vector on the reference
+              ellipsoid — exact parallax, no small-angle shortcut. That yields
+              ARCV, DAZ, ARCL and the crescent width W.
+            </p>
+          </li>
+          <li>
+            <h3>The criterion</h3>
+            <p class="formula" id="methodFormula">—</p>
+            <p id="methodZones" class="zones-list"></p>
+          </li>
+        </ol>
+        <div class="caveat">
+          <h3>What this can and cannot tell you</h3>
+          <p>
+            The ephemeris is a truncated series: the Moon's longitude is good to
+            about 2 arcminutes and its distance to roughly 0.1%, which moves
+            sunset and moonset by a second or two and the criterion value by a
+            few hundredths. That is far smaller than the real uncertainty, which
+            is atmospheric — haze, dust and the observer's skill move the
+            naked-eye limit around by much more.
+          </p>
+          <p>
+            A criterion is a prediction of <em>visibility</em>, not a ruling.
+            Different authorities begin the month on sighting, on calculated
+            visibility, or on a fixed calendar such as Umm al-Qura, and those can
+            disagree by a day. This page shows what the sky does; it does not
+            settle which rule to follow.
+          </p>
+          <p class="sources">
+            Criteria: M. Odeh, <em>New criterion for lunar crescent visibility</em>,
+            Experimental Astronomy 18 (2004) · B. D. Yallop,
+            <em>A method for predicting the first sighting of the new crescent
+            Moon</em>, NAO Technical Note 69 (1997) · Algorithms after Meeus,
+            <em>Astronomical Algorithms</em>. Coastlines: Natural Earth 110 m
+            (public domain).
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>
+        Computed in-page · no network calls after load ·
+        <span class="mono" id="footStamp"></span>
+      </p>
+    </footer>
+
+    <script src="src/basemap.js"></script>
+    <script src="src/cities.js"></script>
+    <script src="src/astro.js"></script>
+    <script src="src/app.js"></script>
   </body>
 </html>
