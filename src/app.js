@@ -785,8 +785,7 @@
         onReady: renderTonight,
       });
     }
-    dial.data = { evenings: evenings };
-    dial.set(state.month, dial.data, dialDay);
+    dial.set(state.month, { evenings: evenings }, dialDay);
     $("dialDay").max = String(count - 1);
     $("dialMonth").value = String(state.month);
     $("dialMonth").setAttribute("aria-valuetext", MONTHS[state.month - 1] + " " + state.year);
@@ -1492,6 +1491,7 @@
   }
 
   function renderSite() {
+    var prevEvening = state.evening;
     evaluateEvenings();
     if (state.eveningAuto) {
       // Open on the first evening where the Moon is still up at sunset —
@@ -1513,6 +1513,7 @@
     renderVerdict();
     renderDial();
     updateMapSub();
+    if (state.evening !== prevEvening && state.grid) computeGrid();
   }
 
   function updateMapSub() {

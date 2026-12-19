@@ -88,7 +88,7 @@ src/cities.js       observing sites with IANA time zones
 src/basemap.js      generated; do not edit
 tools/build-basemap.py
 tools/build-moon.py
-fonts/              Lineal, Uncut Sans and Rakkas, all SIL Open Font License
+fonts/              Uncut Sans (SIL OFL) and The Year of Handicrafts (free for personal & commercial use)
 ```
 
 `src/astro.js` is standalone and runs under Node:

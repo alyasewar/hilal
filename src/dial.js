@@ -514,6 +514,7 @@
     canvas.addEventListener("pointermove", function (e) {
       var p = at(e), h = self.hold;
       if (!h) { canvas.style.cursor = ringAt(p) ? "grab" : ""; return; }
+      if (h.id !== e.pointerId) return;
       if (h.ring === "day") {
         var d = dayAt(p);
         if (d !== self.day) { self.setDay(d); self.opts.onDay(d, false); }
@@ -529,8 +530,13 @@
     });
     function end(e) {
       var h = self.hold;
-      if (!h) return;
+      if (!h || h.id !== e.pointerId) return;
       self.hold = null;
+      if (e.type === "pointercancel") {
+        if (h.ring === "day") { self.setDay(h.day); self.opts.onDay(h.day, false); }
+        else { self.turnTo = Math.round(h.turn); self.wake(); }
+        return;
+      }
       if (h.ring === "day") { self.opts.onDay(self.day, true); return; }
       var target = Math.round(self.turn);
       // a tap on a month brings it to the top
