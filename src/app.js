@@ -1724,7 +1724,7 @@
     refresh();
     // canvas text needs the web font before it can use it
     if (document.fonts) {
-      Promise.all(["600 16px Lineal", "900 16px Lineal", "600 16px Uncut"].map(function (f) { return document.fonts.load(f); }))
+      Promise.all(["500 16px Uncut", "700 16px Uncut", "400 24px 'The Year of Handicrafts'"].map(function (f) { return document.fonts.load(f); }))
         .then(function () { if (dial) dial.wake(); renderSky(state.evenings[state.evening].result); });
     }
   }

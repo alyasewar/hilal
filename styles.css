@@ -1,7 +1,6 @@
 /* ------------------------------------------------------------------- type */
-@font-face { font-family: "Lineal"; src: url("fonts/Lineal.woff2") format("woff2"); font-weight: 100 1000; font-display: swap; }
 @font-face { font-family: "Uncut"; src: url("fonts/UncutSans.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
-@font-face { font-family: "Rakkas"; src: url("fonts/Rakkas.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "The Year of Handicrafts"; src: url("fonts/TheYearOfHandicrafts.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 
 /* ------------------------------------------------------------------ tokens */
 :root {
@@ -33,8 +32,8 @@
   --shadow: 0 24px 70px -20px rgba(0, 0, 0, 0.75);
   --radius: 20px;
   --mono: "Uncut", system-ui, sans-serif;
-  --display: "Lineal", "Uncut", system-ui, sans-serif;
-  --arabic: "Rakkas", "Geeza Pro", serif;
+  --display: "Theater Basel Grotesk VAR", "Uncut", system-ui, sans-serif;
+  --arabic: "The Year of Handicrafts", "Geeza Pro", sans-serif;
   --sans: "Uncut", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
@@ -136,11 +135,11 @@ body {
   text-decoration: none;
 }
 .brand-name {
-  font: 900 2.1rem/1 var(--display);
-  letter-spacing: -0.03em;
+  font: 700 1.9rem/1 var(--display);
+  letter-spacing: -0.01em;
 }
 .brand-ar {
-  font: 400 2.1rem/1 var(--arabic);
+  font: 400 1.95rem/1.1 var(--arabic);
   color: #ffdf9c;
   text-shadow: 0 0 18px rgba(255, 190, 84, 0.75);
 }
@@ -160,7 +159,8 @@ body {
   padding: 9px 18px;
   border-radius: 99px;
   color: #c3cbe6;
-  font: 700 1.02rem/1.2 var(--display);
+  font: 600 0.96rem/1.2 var(--display);
+  letter-spacing: 0.01em;
   text-decoration: none;
   white-space: nowrap;
   transition: color 0.2s;
@@ -182,7 +182,7 @@ body {
 }
 .now canvas { width: 44px; height: 44px; border-radius: 50%; box-shadow: 0 0 24px rgba(255, 226, 170, 0.4); }
 .now small { display: block; font-size: 0.95rem; color: var(--ink-2); }
-.now b { font: 800 1.12rem/1.2 var(--display); }
+.now b { font: 600 1.06rem/1.2 var(--display); }
 
 main {
   max-width: 1280px;
@@ -239,8 +239,8 @@ main {
 }
 
 .month-ar {
-  margin: 0 0 4px;
-  font: 400 clamp(4.2rem, 7.4vw, 7rem)/1.15 var(--arabic);
+  margin: 0 0 8px;
+  font: 400 clamp(4rem, 7vw, 6.4rem)/1.22 var(--arabic);
   text-align: left;
   color: #ffe7b4;
   text-shadow: 0 0 10px rgba(255, 214, 130, 0.55), 0 0 44px rgba(255, 170, 60, 0.55), 0 0 110px rgba(255, 140, 40, 0.4);
@@ -248,14 +248,15 @@ main {
 
 .verdict-kicker {
   margin: 0;
-  font: 700 1.3rem/1.3 var(--display);
+  font: 600 1.32rem/1.3 var(--display);
+  letter-spacing: 0.01em;
   color: #ffd98a;
 }
 
 .verdict-date {
-  margin: 8px 0 18px;
-  font: 900 clamp(2.5rem, 4.3vw, 4rem)/0.98 var(--display);
-  letter-spacing: -0.035em;
+  margin: 10px 0 18px;
+  font: 600 clamp(2.4rem, 4.1vw, 3.8rem)/1.08 var(--display);
+  letter-spacing: 0.05em;
   text-wrap: balance;
 }
 
@@ -272,7 +273,7 @@ main {
   padding-top: 22px;
   border-top: 1px solid var(--hairline-strong);
 }
-.tonight h2 { margin: 0 0 12px; font: 800 1.35rem/1.2 var(--display); }
+.tonight h2 { margin: 0 0 12px; font: 600 1.28rem/1.25 var(--display); letter-spacing: 0.01em; }
 .day-note { min-height: 3em; margin: 14px 0 0; color: var(--ink-2); }
 .day-note .sw { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%; }
 
@@ -283,7 +284,7 @@ main {
   margin: 0;
 }
 .verdict-stats dt { color: var(--muted); font-size: 0.95rem; }
-.verdict-stats dd { margin: 0; font: 800 1.4rem/1.3 var(--display); }
+.verdict-stats dd { margin: 0; font: 600 1.32rem/1.3 var(--display); letter-spacing: 0.02em; }
 #verdictStats { padding-top: 20px; border-top: 1px solid var(--hairline); }
 #verdictStats dd { font: 600 1.08rem/1.4 var(--sans); }
 
@@ -387,7 +388,8 @@ button.ghost:hover {
 }
 
 .card h2 {
-  font: 900 clamp(1.6rem, 2.7vw, 2.3rem)/1.08 var(--display);
+  font: 700 clamp(1.5rem, 2.5vw, 2.1rem)/1.12 var(--display);
+  letter-spacing: 0.01em;
   letter-spacing: -0.03em;
   margin: 0;
 }

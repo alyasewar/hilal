@@ -224,7 +224,7 @@
     var k = px / 720;
     var small = css < 520;
     var font = function (size, weight, face) {
-      return (weight || 500) + " " + size * (small ? 1.5 : 1) + "px " + (face || "Lineal") + ", system-ui, sans-serif";
+      return (weight || 500) + " " + size * (small ? 1.5 : 1) + "px " + (face || '"Theater Basel Grotesk VAR", "Uncut"') + ", system-ui, sans-serif";
     };
     ctx.setTransform(k, 0, 0, k, C * k, C * k);
     ctx.clearRect(-C, -C, 720, 720);
@@ -258,7 +258,7 @@
     ctx.rotate(-this.turn * TAU / 12);
     var now = ((Math.round(this.turn) % 12) + 12) % 12;
     for (var m = 0; m < 12; m++) {
-      this.arcText(SHORT[m], m * TAU / 12, R_MONTH, font(small ? 16 : 20, m === now ? 900 : 600),
+      this.arcText(SHORT[m], m * TAU / 12, R_MONTH, font(small ? 15 : 18, m === now ? 700 : 500),
         m === now ? "#ffe2a0" : "#c3cbe6");
       ctx.save();
       ctx.rotate((m + 0.5) * TAU / 12);
@@ -395,7 +395,7 @@
     }
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = font(17, 800);
+    ctx.font = font(16, 700);
     ctx.fillStyle = "#e4e9fa";
     var lr = IN - (small ? 34 : 33);
     // on a phone the date needs the room that midnight's label would take
@@ -432,7 +432,7 @@
     }
     ctx.restore();
 
-    ctx.font = font(23, 900);
+    ctx.font = font(21, 700);
     ctx.fillStyle = "#fff";
     ctx.fillText(info.title, 0, 112);
     ctx.font = font(16, 600, "Uncut");

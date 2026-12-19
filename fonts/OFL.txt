@@ -1,7 +1,4 @@
-The typefaces in this folder are licensed under the SIL Open Font License,
-Version 1.1: https://openfontlicense.org/open-font-license-official-text/
-They are unmodified apart from being packed as WOFF2.
+Typeface licenses in this directory:
 
-Lineal       Copyright (c) 2010-2023 Frank Adebiaye
-Rakkas       Copyright (c) 2016 Zeynep Akay
-Uncut Sans   Copyright 2021 Kasper Nordkvist
+Uncut Sans               Copyright 2021 Kasper Nordkvist — SIL Open Font License 1.1 (https://openfontlicense.org)
+The Year of Handicrafts  Designed by Ahmed Zaza / Iwantype for the Saudi Ministry of Culture — Free for personal and commercial use
