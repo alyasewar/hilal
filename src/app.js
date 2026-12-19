@@ -676,32 +676,173 @@
     );
   }
 
-  function renderMoonDisc(r) {
-    var canvas = $("moonDisc");
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var size = 200;
-    canvas.width = size * dpr;
-    canvas.height = size * dpr;
-    canvas.style.width = size + "px";
-    canvas.style.height = size + "px";
-    var ctx = canvas.getContext("2d");
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, size, size);
-    if (!r || !r.ok || r.moonSetsFirst) {
-      ctx.fillStyle = "rgba(150, 160, 195, 0.16)";
-      ctx.beginPath();
-      ctx.arc(size / 2, size / 2, size * 0.26, 0, Math.PI * 2);
-      ctx.fill();
-      $("moonCaption").textContent = "crescent below the horizon at sunset";
-      return;
+  /* ------------------------------------------------------------------ dial */
+
+  // Hours between UT and the clock at the chosen place.
+  function clockOffset(jd) {
+    var tz = siteTz();
+    if (!tz) return Math.round(state.lon / 15);
+    var d = jdToDate(jd);
+    var p = {};
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric",
+      day: "numeric", hour: "numeric", minute: "numeric",
+    }).formatToParts(d).forEach(function (x) { p[x.type] = +x.value; });
+    var wall = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute);
+    return Math.round((wall - d.getTime()) / 900000) / 4;
+  }
+
+  // The Moon's tilt over this place: where the Sun lies from it, against "up".
+  function moonTilt(jd) {
+    var sun = A.sunEquatorial(jd);
+    var moon = A.moonEquatorial(jd);
+    var limb = Math.atan2(
+      Math.cos(sun.dec * A.D2R) * Math.sin((sun.ra - moon.ra) * A.D2R),
+      Math.sin(sun.dec * A.D2R) * Math.cos(moon.dec * A.D2R) -
+        Math.cos(sun.dec * A.D2R) * Math.sin(moon.dec * A.D2R) * Math.cos((sun.ra - moon.ra) * A.D2R)
+    ) * A.R2D;
+    var topo = A.topocentric(moon, jd, state.lat, state.lon, state.elev);
+    var up = parallacticAngle({ moonHa: A.horizontal(topo, jd, state.lat, state.lon).ha, moonDec: topo.dec });
+    // limb angles run anticlockwise from "up"; the screen turns clockwise
+    return A.rev(limb - up);
+  }
+
+  function crossing(f, jdA, jdB) {
+    var a = jdA, b = jdB, fa = f(a);
+    for (var i = 0; i < 22; i++) {
+      var m = (a + b) / 2, fm = f(m);
+      if (fm > 0 === fa > 0) { a = m; fa = fm; } else b = m;
     }
-    var tilt = r.limbAngle - parallacticAngle(r);
-    drawCrescent(ctx, size / 2, size / 2, size * 0.26, r.illumination, tilt, {
-      glow: true,
+    return (a + b) / 2;
+  }
+
+  var dial = null;
+  var dialDay = 0;
+  var dialFirst = -1;
+
+  function nextConjunction() {
+    return A.nearestNewMoon(state.conjunction + 29.53);
+  }
+
+  function dayDetails(day) {
+    var midnight = eveningJd(day); // 00:00 UT of that date
+    var noon = midnight + 0.5 - clockOffset(midnight + 0.5) / 24;
+    var N = 144;
+    var sun = [], moon = [];
+    var sunF = function (t) { return A.sunAltitude(t, state.lat, state.lon) + 0.8333; };
+    var moonF = function (t) { return A.moonAboveSet(t, state.lat, state.lon); };
+    var out = { sun: sun, moon: moon, sunset: null, sunrise: null, moonset: null, moonrise: null };
+    for (var i = 0; i <= N; i++) {
+      sun.push(sunF(noon + i / N));
+      moon.push(moonF(noon + i / N));
+      if (!i) continue;
+      var a = noon + (i - 1) / N, b = noon + i / N;
+      if (sun[i - 1] > 0 && sun[i] <= 0) out.sunset = crossing(sunF, a, b);
+      if (sun[i - 1] <= 0 && sun[i] > 0) out.sunrise = crossing(sunF, a, b);
+      if (moon[i - 1] > 0 && moon[i] <= 0) out.moonset = crossing(moonF, a, b);
+      if (moon[i - 1] <= 0 && moon[i] > 0) out.moonrise = crossing(moonF, a, b);
+    }
+    // a growing Moon is seen at dusk, a shrinking one at dawn
+    var elong = dial ? dial.data.evenings[day].elong : 0;
+    var look = (elong < 180 ? out.sunset : out.sunrise) || noon + 0.25;
+    var t = moonTilt(look);
+    // the drawing has its lit side to the right (270) when growing, left (90) when shrinking
+    out.tilt = ((elong < 180 ? 270 : 90) - t) * A.D2R;
+    out.lit = (1 - Math.cos(elong * A.D2R)) / 2;
+    var night = dialFirst >= 0 ? day - dialFirst + 1 : 0;
+    out.title = night > 0 ? "Night " + night : "Before sighting";
+    out.sub = fmtDate(midnight + 0.5, { weekday: "short", month: "short", year: undefined });
+    return out;
+  }
+
+  function renderDial() {
+    var start = eveningJd(0);
+    var count = Math.round(Math.floor(nextConjunction() - 0.5) + 0.5 - start);
+    var eye = A.firstVisibleEvening(state.conjunction, state.lat, state.lon, {
+      criterion: state.criterion, nakedEye: true,
     });
-    $("moonCaption").textContent =
-      (r.illumination * 100).toFixed(2) + "% lit · width " +
-      r.widthTopo.toFixed(2) + "′ · tilt " + Math.round(A.rev(tilt)) + "°";
+    dialFirst = eye ? eye.offsetDays : -1;
+    var evenings = [];
+    for (var i = 0; i < count; i++) {
+      var t = start + i + 0.75 - state.lon / 360; // about sunset
+      var e = state.evenings[i];
+      evenings.push({
+        elong: A.rev(A.moonEcliptic(t).lon - A.sunEcliptic(t).lon),
+        color: i < 5 ? (e && isFinite(e.value) ? bucketColor(bucketIndex(state.criterion, e.value)) : "#3a4262") : null,
+      });
+    }
+    // the evening of the conjunction can fall just before it
+    if (evenings[0].elong > 180) evenings[0].elong = 0.5;
+    dialDay = Math.min(dialDay, count - 1);
+    if (!dial) {
+      dial = new window.Dial($("dial"), {
+        hours: dayDetails,
+        onDay: function (d, done) { pickDay(d, done); },
+        onMonth: turnMonth,
+      });
+    }
+    dial.data = { evenings: evenings };
+    dial.set(state.month, dial.data, dialDay);
+    $("dialDay").max = String(count - 1);
+    $("dialMonth").value = String(state.month);
+    $("dialMonth").setAttribute("aria-valuetext", MONTHS[state.month - 1] + " " + state.year);
+    renderDay();
+  }
+
+  function renderDay() {
+    var d = dial.info;
+    $("dialDay").value = String(dialDay);
+    $("dialDay").setAttribute("aria-valuetext", d.title + ", evening of " + d.sub);
+    $("dayTitle").textContent = "Evening of " +
+      fmtDate(eveningJd(dialDay) + 0.5, { weekday: "long", day: "numeric", month: "long", year: undefined });
+    $("dayStats").innerHTML = [
+      ["Sunset", fmtTime(d.sunset)],
+      ["Moonset", fmtTime(d.moonset)],
+      ["Moonrise", fmtTime(d.moonrise)],
+      ["Lit", (d.lit * 100).toFixed(d.lit < 0.1 ? 1 : 0) + "%"],
+    ].map(function (x) { return "<div><dt>" + x[0] + "</dt><dd>" + x[1] + "</dd></div>"; }).join("");
+    var note = "";
+    var e = state.evenings[dialDay];
+    if (e && e.result.ok) {
+      var bi = isFinite(e.value) ? bucketIndex(state.criterion, e.value) : -1;
+      note = '<span class="sw" style="background:' + (bi < 0 ? "#3a4262" : bucketColor(bi)) + '"></span>' +
+        (bi < 0 ? "The Moon sets before the Sun, so there is nothing to see."
+          : ["The crescent is too thin to see.", "Only a telescope can show the crescent.",
+             "Find it with binoculars first, then try by eye.",
+             "You can see the crescent by eye for part of the " + Math.round(e.result.lagMinutes) + " minutes between sunset and moonset."][bi]);
+    }
+    if (!note) {
+      var elong = dial.data.evenings[dialDay].elong;
+      note = d.lit > 0.97 ? "Full, or close to it. The Moon is up for most of the night."
+        : elong < 180 ? "Growing. Already up at sunset, and gone by " + fmtTime(d.moonset) + "."
+        : d.lit < 0.02 ? "Too close to the Sun to see. The next month is about to begin."
+        : "Shrinking. Look after it rises at " + fmtTime(d.moonrise) + ".";
+    }
+    $("dayNote").innerHTML = note;
+  }
+
+  function pickDay(day, done) {
+    dialDay = day;
+    if (dial.day !== day) dial.setDay(day);
+    renderDay();
+    if (done && day < state.evenings.length && day !== state.evening) {
+      state.evening = day;
+      state.eveningAuto = false;
+      refresh({ mapOnly: true });
+    }
+  }
+
+  function turnMonth(by) {
+    var total = state.month - 1 + by;
+    var year = state.year + Math.floor(total / 12);
+    var last = $("year").options.length - 1;
+    year = Math.max(+$("year").options[0].value, Math.min(+$("year").options[last].value, year));
+    state.month = ((total % 12) + 12) % 12 + 1;
+    state.year = year;
+    $("month").value = String(state.month);
+    $("year").value = String(state.year);
+    state.eveningAuto = true;
+    refresh();
   }
 
   /* ----------------------------------------------------------- sky diagram */
@@ -719,7 +860,7 @@
 
     if (!r || !r.ok) {
       ctx.fillStyle = "rgba(185,192,216,0.75)";
-      ctx.font = "16px Inter, sans-serif";
+      ctx.font = "16px Archivo, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText(
         "The Sun does not set at this site on this date.",
@@ -767,7 +908,7 @@
     ctx.fillRect(0, pad.t - 20, W, horizonY - pad.t + 20);
 
     // Altitude gridlines.
-    ctx.font = "11px 'JetBrains Mono', monospace";
+    ctx.font = "13px Archivo, sans-serif";
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
     for (var alt = Math.ceil(altMin / 5) * 5; alt <= altMax; alt += 5) {
@@ -809,7 +950,7 @@
 
     if (r.moonSetsFirst) {
       ctx.fillStyle = "rgba(242,244,251,0.8)";
-      ctx.font = "15px Inter, sans-serif";
+      ctx.font = "15px Archivo, sans-serif";
       ctx.fillText(
         "The Moon sets before the Sun — nothing to see at dusk.",
         W / 2,
@@ -864,7 +1005,7 @@
     });
 
     // Labels. Placed to avoid the marks they annotate.
-    ctx.font = "600 12px Inter, sans-serif";
+    ctx.font = "600 14px Archivo, sans-serif";
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     ctx.fillStyle = "rgba(243, 198, 107, 1)";
@@ -891,7 +1032,7 @@
 
     ctx.textAlign = "left";
     ctx.fillStyle = "rgba(242,244,251,0.9)";
-    ctx.font = "600 13px Inter, sans-serif";
+    ctx.font = "600 15px Archivo, sans-serif";
     ctx.fillText("Moon", mx + 24, my - 16);
     ctx.fillStyle = "rgba(255, 196, 140, 0.95)";
     ctx.fillText("Sun", sunX + 18, sy + 2);
@@ -1174,7 +1315,6 @@
       });
     });
 
-    if (current) $("verdictPlace").textContent = current.name;
   }
 
   function shortDate(jd, tz) {
@@ -1202,65 +1342,48 @@
       nakedEye: false,
     });
 
-    $("verdictMonth").textContent = MONTHS[state.month - 1] + " " + state.year;
-    $("verdictPlace").textContent = siteName();
+    var name = MONTHS[state.month - 1] + " " + state.year;
 
     if (eye) {
       // The Islamic day starts at sunset, so the evening of first sighting is
       // already night one; the daytime date that follows is day 1.
-      $("verdictKicker").textContent = "1 " + MONTHS[state.month - 1] + " falls on";
-      $("verdictDate").textContent = fmtDate(eye.jd + 1.5);
+      $("verdictKicker").textContent = name + " begins on";
+      $("verdictDate").innerHTML = fmtDate(eye.jd + 1.5, { day: undefined, month: undefined, year: undefined }) +
+        "<br>" + fmtDate(eye.jd + 1.5, { weekday: undefined });
       $("verdictNote").innerHTML =
-        "Crescent first clears the naked-eye threshold after sunset on <strong>" +
+        "In " + siteName() + " the crescent can first be seen by eye after sunset on <strong>" +
         fmtDate(eye.jd + 0.5, { weekday: "long", day: "numeric", month: "long", year: undefined }) +
         "</strong>" +
         (aid && aid.jd < eye.jd
-          ? ", though optics could pick it up the evening before."
+          ? ". A telescope could show it " + (eye.jd - aid.jd === 1 ? "the evening before." : "earlier.")
           : ".");
-      renderMoonDisc(eye.result);
     } else if (aid) {
-      $("verdictKicker").textContent = "No naked-eye sighting";
-      $("verdictDate").textContent = "Optics only";
+      $("verdictKicker").textContent = name + " in " + siteName();
+      $("verdictDate").textContent = "Telescope only";
       $("verdictNote").innerHTML =
-        "Within five evenings of conjunction the crescent never clears the " +
-        "naked-eye threshold here; the earliest instrument sighting is <strong>" +
+        "The crescent stays too low to see by eye in the five evenings after the " +
+        "new moon. A telescope could first show it on <strong>" +
         fmtDate(aid.jd + 0.5, { weekday: "long", day: "numeric", month: "long", year: undefined }) +
         "</strong>.";
-      renderMoonDisc(aid.result);
     } else {
-      $("verdictKicker").textContent = "No sighting";
+      $("verdictKicker").textContent = name + " in " + siteName();
       $("verdictDate").textContent = "Not visible";
       $("verdictNote").textContent =
-        "The geometry rules out a dusk sighting at this site for five evenings " +
-        "after conjunction.";
-      renderMoonDisc(null);
+        "The Moon is not above the horizon after sunset here in the five evenings " +
+        "after the new moon.";
     }
 
     var ref = (eye || aid) ? (eye || aid).result : null;
+    var tabular = A.hijriToJd(state.year, state.month, 1);
     var stats = [
-      ["Conjunction", fmtUtc(state.conjunction)],
-      ["Moon age at sunset", ref ? ref.ageHours.toFixed(1) + " h" : "—"],
-      ["Lag", ref ? ref.lagMinutes.toFixed(0) + " min" : "—"],
-      [
-        state.criterion === "yallop" ? "Yallop q" : "Odeh V",
-        ref ? signed(state.criterion === "yallop" ? ref.yallop.value : ref.odeh.value, 2) : "—",
-      ],
+      ["New moon", fmtDate(state.conjunction, { weekday: undefined, month: "short", year: undefined }) + ", " + fmtTime(state.conjunction)],
+      ["Moon's age when first seen", ref ? ref.ageHours.toFixed(0) + " hours" : "—"],
+      ["Tabular calendar says", fmtDate(tabular + 0.5, { weekday: undefined, month: "short" })],
+      ["Rule used", state.criterion === "yallop" ? "Yallop 1997" : "Odeh 2004"],
     ];
     $("verdictStats").innerHTML = stats
       .map(function (s) {
         return "<div><dt>" + s[0] + "</dt><dd>" + s[1] + "</dd></div>";
-      })
-      .join("");
-
-    var tabular = A.hijriToJd(state.year, state.month, 1);
-    $("heroChips").innerHTML = [
-      ["Conjunction", fmtUtc(state.conjunction).replace(" UT", "")],
-      ["Tabular calendar", fmtDate(tabular + 0.5, { weekday: undefined })],
-      ["Criterion", state.criterion === "yallop" ? "Yallop 1997" : "Odeh 2004"],
-      ["Grid", GRID_NX * GRID_NY + " solved points"],
-    ]
-      .map(function (c) {
-        return '<span class="chip">' + c[0] + " <b>" + c[1] + "</b></span>";
       })
       .join("");
   }
@@ -1328,6 +1451,7 @@
       btn.addEventListener("click", function () {
         state.evening = i;
         state.eveningAuto = false;
+        pickDay(i, false);
         refresh({ mapOnly: true });
       });
       host.appendChild(btn);
@@ -1343,6 +1467,10 @@
         return e.result.ok && !e.result.moonSetsFirst;
       });
       state.evening = pick < 0 ? 0 : pick;
+      // the dial opens on the night the month begins
+      var first = A.firstVisibleEvening(state.conjunction, state.lat, state.lon, { criterion: state.criterion, nakedEye: true });
+      if (first) state.evening = first.offsetDays;
+      dialDay = state.evening;
     }
     renderEveningSwitch();
     var r = state.evenings[state.evening].result;
@@ -1350,6 +1478,7 @@
     renderSky(r);
     renderTrend();
     renderVerdict();
+    renderDial();
     updateMapSub();
   }
 
@@ -1493,6 +1622,7 @@
       renderEveningSwitch();
       renderTrend();
       renderCities();
+      renderDial();
       paintGrid();
     });
 
@@ -1512,6 +1642,10 @@
     }
     $("lat").addEventListener("change", onCoord);
     $("lon").addEventListener("change", onCoord);
+
+    $("dialMonth").addEventListener("input", function () { turnMonth(+this.value - state.month); });
+    $("dialDay").addEventListener("input", function () { pickDay(+this.value, false); });
+    $("dialDay").addEventListener("change", function () { pickDay(+this.value, true); });
 
     $("tableToggle").addEventListener("click", function () {
       var t = $("mapTable");
@@ -1554,6 +1688,11 @@
       GRID_NX * GRID_NY + " grid solves per evening · " + STEP + "° resolution";
 
     refresh();
+    // canvas text needs the web font before it can use it
+    if (document.fonts) {
+      Promise.all(["500 16px Archivo", "700 16px Archivo"].map(function (f) { return document.fonts.load(f); }))
+        .then(function () { if (dial) dial.wake(); renderSky(state.evenings[state.evening].result); });
+    }
   }
 
   if (document.readyState === "loading") {

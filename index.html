@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Hilal — lunar crescent visibility atlas</title>
+    <title>Hilal: when the new crescent can be seen</title>
     <meta
       name="description"
       content="Computed first-crescent visibility for any Hijri month: Odeh and Yallop criteria evaluated worldwide from live ephemeris, not a lookup table."
@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
@@ -38,7 +38,7 @@
           />
         </svg>
         <span class="brand-name">Hilal</span>
-        <span class="brand-sub">crescent visibility atlas</span>
+        <span class="brand-sub">when the new crescent can be seen</span>
       </div>
       <nav class="topnav">
         <a href="#map-card">Atlas</a>
@@ -51,37 +51,26 @@
     <main>
       <!-- ------------------------------------------------------------ hero -->
       <section class="hero">
-        <div class="hero-copy">
-          <p class="eyebrow">Computed live in your browser</p>
-          <h1>
-            When does the <em>hilāl</em> become<br />
-            visible?
-          </h1>
-          <p class="lede">
-            Pick a Hijri month and a place. This page solves for the conjunction,
-            then sunset and moonset, then the crescent's width and arc of light —
-            and runs the Odeh and Yallop visibility criteria over the whole globe.
-            No lookup tables, no pre-baked dates.
-          </p>
-          <div class="hero-chips" id="heroChips"></div>
+        <div class="dial">
+          <canvas id="dial" aria-hidden="true"></canvas>
+          <label class="visually-hidden" for="dialMonth">Month ring</label>
+          <input class="dial-key" id="dialMonth" type="range" min="1" max="12" step="1" />
+          <label class="visually-hidden" for="dialDay">Evening ring</label>
+          <input class="dial-key" id="dialDay" type="range" min="0" max="29" step="1" />
+          <p class="dial-help">Turn the outer ring to change month. Move round the moons to change evening.</p>
         </div>
 
-        <aside class="verdict" id="verdict" aria-live="polite">
-          <div class="verdict-head">
-            <span class="verdict-label" id="verdictMonth">Ramadan 1447</span>
-            <span class="pill" id="verdictPlace">Abu Dhabi</span>
+        <div class="verdict" id="verdict" aria-live="polite">
+          <p class="verdict-kicker" id="verdictKicker">First night begins</p>
+          <h1 class="verdict-date" id="verdictDate">…</h1>
+          <p class="verdict-note" id="verdictNote">Working it out…</p>
+          <div class="tonight">
+            <h2 id="dayTitle"></h2>
+            <dl class="verdict-stats" id="dayStats"></dl>
+            <p class="day-note" id="dayNote"></p>
           </div>
-          <div class="verdict-main">
-            <p class="verdict-kicker" id="verdictKicker">First night begins</p>
-            <p class="verdict-date" id="verdictDate">—</p>
-            <p class="verdict-note" id="verdictNote">computing…</p>
-          </div>
-          <figure class="moonfig">
-            <canvas id="moonDisc" width="320" height="320"></canvas>
-            <figcaption id="moonCaption">—</figcaption>
-          </figure>
           <dl class="verdict-stats" id="verdictStats"></dl>
-        </aside>
+        </div>
       </section>
 
       <!-- -------------------------------------------------------- controls -->
@@ -255,7 +244,7 @@
             <p>
               The Moon's and Sun's apparent ecliptic longitudes are differenced
               and the crossing is found by Newton iteration from Meeus' mean
-              phase. For Ramadan 1447 this lands on
+              phase. For the month you picked, this is
               <span class="mono" id="methodConj">—</span>.
             </p>
           </li>
@@ -322,6 +311,7 @@
     <script src="src/basemap.js"></script>
     <script src="src/cities.js"></script>
     <script src="src/astro.js"></script>
+    <script src="src/dial.js"></script>
     <script src="src/app.js"></script>
   </body>
 </html>

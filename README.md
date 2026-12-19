@@ -1,11 +1,17 @@
-# Hilal — lunar crescent visibility atlas
+# Hilal
 
-A static page that works out when the new crescent first becomes visible, for
-any Hijri month and anywhere on Earth. Everything is computed in the browser
-from orbital elements — there are no stored dates, no API calls, and nothing to
-rebuild when the year changes.
+When can you first see the new crescent moon? Pick a Hijri month and a place, and this page works out the evening. It calculates everything in your browser from the orbits of the Sun and Moon, with no stored dates and no API.
 
-![Hilal working out the first day of Ramadan 1448 in Abu Dhabi](docs/screenshot.jpg)
+![The Hilal dial: Ramadan 1448 begins on Tuesday 9 February 2027 in Abu Dhabi](docs/screenshot.jpg)
+
+**Reading the dial**
+
+- **Outer ring:** the Hijri months. Turn it, or tap a month.
+- **Moon ring:** every evening from one new moon to the next, drawn with its real phase. Move the hand round it. The gold marks show how easy the first five crescents are to see.
+- **Hour ring:** noon at the top, midnight at the bottom. Colour shows the Sun, and the white line shows when the Moon is up.
+- **Centre:** that night's Moon, tilted the way it hangs over the place you chose.
+
+Both rings also work with Tab and the arrow keys.
 
 ![A world map of where the crescent can be seen](docs/second.jpg)
 
@@ -26,7 +32,8 @@ and each place:
    times.
 2. **Sunset, then moonset.** Sunset is where the Sun's centre reaches −0.833°
    (refraction plus solar semi-diameter). Moonset uses `0.7275·π − 0.566°`, so
-   it tracks the Moon's own horizontal parallax. Both are bracketed on a
+   it tracks the Moon's own horizontal parallax, and is compared with the
+   Moon's geocentric altitude. Both are bracketed on a
    coarse scan and then bisected. The gap between them is the **lag**.
 3. **Geometry at best time.** Positions are re-evaluated at
    `sunset + 4⁄9 · lag` (Yallop's best time) and reduced to the observer by
@@ -72,6 +79,7 @@ Umm al-Qura, and those can disagree by a day.
 index.html          markup
 styles.css          design tokens and layout
 src/astro.js        the ephemeris and both criteria — no DOM, no dependencies
+src/dial.js         the dial: month ring, moon ring, hour ring, lit Moon
 src/app.js          UI, map raster, contours, sky diagram, charts
 src/cities.js       observing sites with IANA time zones
 src/basemap.js      generated; do not edit
