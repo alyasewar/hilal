@@ -5,6 +5,10 @@ any Hijri month and anywhere on Earth. Everything is computed in the browser
 from orbital elements — there are no stored dates, no API calls, and nothing to
 rebuild when the year changes.
 
+![Hilal working out the first day of Ramadan 1448 in Abu Dhabi](docs/screenshot.jpg)
+
+![A world map of where the crescent can be seen](docs/second.jpg)
+
 Open `index.html` through any static server:
 
 ```sh
