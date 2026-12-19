@@ -7,9 +7,11 @@ When can you first see the new crescent moon? Pick a Hijri month and a place, an
 **Reading the dial**
 
 - **Outer ring:** the Hijri months. Turn it, or tap a month.
-- **Moon ring:** every evening from one new moon to the next, drawn with its real phase. Move the hand round it. The gold marks show how easy the first five crescents are to see.
-- **Hour ring:** noon at the top, midnight at the bottom. Colour shows the Sun, and the white line shows when the Moon is up.
+- **Moon ring:** every evening from one new moon to the next, as the real Moon in its real phase. Move the hand round it. The gold marks show how easy the first five crescents are to see.
+- **Hour ring:** noon at the top, midnight at the bottom. The colours are the sky at that hour, and the bright line shows when the Moon is up.
 - **Centre:** that night's Moon, tilted the way it hangs over the place you chose.
+
+The Moon is drawn from NASA's map of its colour and height. Each pixel is lit from the Sun's true direction, so craters throw shadows along the edge of night.
 
 Both rings also work with Tab and the arrow keys.
 
@@ -80,10 +82,13 @@ index.html          markup
 styles.css          design tokens and layout
 src/astro.js        the ephemeris and both criteria — no DOM, no dependencies
 src/dial.js         the dial: month ring, moon ring, hour ring, lit Moon
+src/moon.js         the near side of the Moon; generated, do not edit
 src/app.js          UI, map raster, contours, sky diagram, charts
 src/cities.js       observing sites with IANA time zones
 src/basemap.js      generated; do not edit
 tools/build-basemap.py
+tools/build-moon.py
+fonts/              Lineal, Uncut Sans and Rakkas, all SIL Open Font License
 ```
 
 `src/astro.js` is standalone and runs under Node:
@@ -103,6 +108,17 @@ with Douglas–Peucker. To rebuild:
 curl -sLO https://raw.githubusercontent.com/martynafford/natural-earth-geojson/master/110m/physical/ne_110m_land.json
 curl -sLO https://raw.githubusercontent.com/martynafford/natural-earth-geojson/master/110m/cultural/ne_110m_admin_0_countries.json
 python3 tools/build-basemap.py ne_110m_land.json ne_110m_admin_0_countries.json src/basemap.js
+```
+
+### Regenerating the Moon
+
+`src/moon.js` is cut from NASA's [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720) (public domain). To rebuild it with numpy and pillow installed:
+
+```sh
+B=https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720
+curl -sLO $B/lroc_color_16bit_srgb_4k.tif
+curl -sLO $B/ldem_4_uint.tif
+python3 tools/build-moon.py lroc_color_16bit_srgb_4k.tif ldem_4_uint.tif src/moon.js
 ```
 
 ## Map colours
@@ -125,3 +141,4 @@ colour alone.
   Moon*, NAO Technical Note No. 69, HM Nautical Almanac Office (1997).
 - J. Meeus, *Astronomical Algorithms*, 2nd ed.
 - Natural Earth, 110 m physical and cultural vectors (public domain).
+- NASA Scientific Visualization Studio, CGI Moon Kit (public domain).

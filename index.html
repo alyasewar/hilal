@@ -8,12 +8,7 @@
       name="description"
       content="Computed first-crescent visibility for any Hijri month: Odeh and Yallop criteria evaluated worldwide from live ephemeris, not a lookup table."
     />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" href="fonts/Lineal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body data-palette="moonlight">
@@ -24,33 +19,26 @@
     <a class="skip" href="#controls">Skip to controls</a>
 
     <header class="topbar">
-      <div class="brand">
-        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-          <defs>
-            <radialGradient id="bm" cx="35%" cy="30%">
-              <stop offset="0" stop-color="#fff4d8" />
-              <stop offset="1" stop-color="#e3a94e" />
-            </radialGradient>
-          </defs>
-          <path
-            d="M22.5 4.2a12 12 0 1 0 0 23.6 14 14 0 0 1 0-23.6Z"
-            fill="url(#bm)"
-          />
-        </svg>
+      <a class="brand" href="#top">
         <span class="brand-name">Hilal</span>
-        <span class="brand-sub">when the new crescent can be seen</span>
-      </div>
-      <nav class="topnav">
-        <a href="#map-card">Atlas</a>
-        <a href="#local">Site report</a>
+        <span class="brand-ar" lang="ar" dir="rtl" aria-hidden="true">هلال</span>
+      </a>
+      <nav class="topnav" aria-label="Page">
+        <a href="#top">Dial</a>
+        <a href="#map-card">Map</a>
+        <a href="#local">Your sky</a>
         <a href="#cities">Cities</a>
         <a href="#method">Method</a>
       </nav>
+      <p class="now">
+        <canvas id="nowMoon" width="88" height="88" aria-hidden="true"></canvas>
+        <span><small>Moon now</small><b id="nowText">…</b></span>
+      </p>
     </header>
 
     <main>
       <!-- ------------------------------------------------------------ hero -->
-      <section class="hero">
+      <section class="hero" id="top">
         <div class="dial">
           <canvas id="dial" aria-hidden="true"></canvas>
           <label class="visually-hidden" for="dialMonth">Month ring</label>
@@ -61,6 +49,7 @@
         </div>
 
         <div class="verdict" id="verdict" aria-live="polite">
+          <p class="month-ar" id="monthArabic" lang="ar" dir="rtl"></p>
           <p class="verdict-kicker" id="verdictKicker">First night begins</p>
           <h1 class="verdict-date" id="verdictDate">…</h1>
           <p class="verdict-note" id="verdictNote">Working it out…</p>
@@ -311,6 +300,7 @@
     <script src="src/basemap.js"></script>
     <script src="src/cities.js"></script>
     <script src="src/astro.js"></script>
+    <script src="src/moon.js"></script>
     <script src="src/dial.js"></script>
     <script src="src/app.js"></script>
   </body>

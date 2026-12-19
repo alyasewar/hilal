@@ -1,0 +1,7 @@
+The typefaces in this folder are licensed under the SIL Open Font License,
+Version 1.1: https://openfontlicense.org/open-font-license-official-text/
+They are unmodified apart from being packed as WOFF2.
+
+Lineal       Copyright (c) 2010-2023 Frank Adebiaye
+Rakkas       Copyright (c) 2016 Zeynep Akay
+Uncut Sans   Copyright 2021 Kasper Nordkvist

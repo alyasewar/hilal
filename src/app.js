@@ -9,17 +9,20 @@
   var MONTHS = [
     "Muharram",
     "Safar",
-    "Rabiʿ al-Awwal",
-    "Rabiʿ al-Thani",
+    "Rabi‘ al-Awwal",
+    "Rabi‘ al-Thani",
     "Jumada al-Ula",
     "Jumada al-Akhira",
     "Rajab",
-    "Shaʿban",
+    "Sha‘ban",
     "Ramadan",
     "Shawwal",
-    "Dhu al-Qaʿda",
+    "Dhu al-Qa‘da",
     "Dhu al-Hijja",
   ];
+
+  var MONTHS_AR = ["محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة",
+    "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"];
 
   // Map grid resolution. 2 degrees keeps a full solve under ~1 s while still
   // resolving the visibility bands, which are hundreds of kilometres wide.
@@ -779,6 +782,7 @@
         hours: dayDetails,
         onDay: function (d, done) { pickDay(d, done); },
         onMonth: turnMonth,
+        onReady: renderTonight,
       });
     }
     dial.data = { evenings: evenings };
@@ -787,6 +791,34 @@
     $("dialMonth").value = String(state.month);
     $("dialMonth").setAttribute("aria-valuetext", MONTHS[state.month - 1] + " " + state.year);
     renderDay();
+  }
+
+  // The real Moon, right now, in the header.
+  function renderTonight(d) {
+    var jd = Date.now() / 86400000 + 2440587.5;
+    var elong = A.rev(A.moonEcliptic(jd).lon - A.sunEcliptic(jd).lon);
+    var c = $("nowMoon"), ctx = c.getContext("2d");
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.drawImage(d.miniAt(elong), 0, 0, c.width, c.height);
+    $("nowText").textContent = Math.round((1 - Math.cos(elong * A.D2R)) / 2 * 100) + "% lit";
+  }
+
+  // The header marks the part of the page you are in.
+  function followPage() {
+    var links = Array.from(document.querySelectorAll(".topnav a"));
+    var parts = links.map(function (a) { return document.querySelector(a.getAttribute("href")); });
+    var queued = false;
+    function look() {
+      queued = false;
+      var line = window.innerHeight * 0.4, at = 0;
+      parts.forEach(function (p, i) { if (p.getBoundingClientRect().top < line) at = i; });
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) at = parts.length - 1;
+      links.forEach(function (a, i) {
+        if (i === at) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+      });
+    }
+    window.addEventListener("scroll", function () { if (!queued) { queued = true; requestAnimationFrame(look); } }, { passive: true });
+    look();
   }
 
   function renderDay() {
@@ -860,7 +892,7 @@
 
     if (!r || !r.ok) {
       ctx.fillStyle = "rgba(185,192,216,0.75)";
-      ctx.font = "16px Archivo, sans-serif";
+      ctx.font = "21px Uncut, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText(
         "The Sun does not set at this site on this date.",
@@ -908,7 +940,7 @@
     ctx.fillRect(0, pad.t - 20, W, horizonY - pad.t + 20);
 
     // Altitude gridlines.
-    ctx.font = "13px Archivo, sans-serif";
+    ctx.font = "19px Uncut, sans-serif";
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
     for (var alt = Math.ceil(altMin / 5) * 5; alt <= altMax; alt += 5) {
@@ -950,7 +982,7 @@
 
     if (r.moonSetsFirst) {
       ctx.fillStyle = "rgba(242,244,251,0.8)";
-      ctx.font = "15px Archivo, sans-serif";
+      ctx.font = "20px Uncut, sans-serif";
       ctx.fillText(
         "The Moon sets before the Sun — nothing to see at dusk.",
         W / 2,
@@ -1005,7 +1037,7 @@
     });
 
     // Labels. Placed to avoid the marks they annotate.
-    ctx.font = "600 14px Archivo, sans-serif";
+    ctx.font = "600 19px Uncut, sans-serif";
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     ctx.fillStyle = "rgba(243, 198, 107, 1)";
@@ -1032,7 +1064,7 @@
 
     ctx.textAlign = "left";
     ctx.fillStyle = "rgba(242,244,251,0.9)";
-    ctx.font = "600 15px Archivo, sans-serif";
+    ctx.font = "600 21px Uncut, sans-serif";
     ctx.fillText("Moon", mx + 24, my - 16);
     ctx.fillStyle = "rgba(255, 196, 140, 0.95)";
     ctx.fillText("Sun", sunX + 18, sy + 2);
@@ -1343,6 +1375,7 @@
     });
 
     var name = MONTHS[state.month - 1] + " " + state.year;
+    $("monthArabic").textContent = MONTHS_AR[state.month - 1];
 
     if (eye) {
       // The Islamic day starts at sunset, so the evening of first sighting is
@@ -1670,6 +1703,7 @@
     buildBasemap();
     buildControls();
     setupMapInteraction();
+    followPage();
 
     // Abu Dhabi: the site the original atlas was built around.
     var start = 0;
@@ -1690,7 +1724,7 @@
     refresh();
     // canvas text needs the web font before it can use it
     if (document.fonts) {
-      Promise.all(["500 16px Archivo", "700 16px Archivo"].map(function (f) { return document.fonts.load(f); }))
+      Promise.all(["600 16px Lineal", "900 16px Lineal", "600 16px Uncut"].map(function (f) { return document.fonts.load(f); }))
         .then(function () { if (dial) dial.wake(); renderSky(state.evenings[state.evening].result); });
     }
   }
