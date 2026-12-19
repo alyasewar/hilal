@@ -1,0 +1,4 @@
+Typeface licenses in this directory:
+
+Uncut Sans               Copyright 2021 Kasper Nordkvist — SIL Open Font License 1.1 (https://openfontlicense.org)
+The Year of Handicrafts  Designed by Ahmed Zaza / Iwantype for the Saudi Ministry of Culture — Free for personal and commercial use

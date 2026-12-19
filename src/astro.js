@@ -287,6 +287,13 @@
     return 0.7275 * parallax - 0.5666;
   }
 
+  // Positive while the Moon is up. The limit above already contains the parallax,
+  // so it has to be compared with the geocentric altitude; using the topocentric
+  // one would count parallax twice and set the Moon about five minutes early.
+  function moonAboveSet(jd, lat, lon) {
+    return horizontal(moonEquatorial(jd), jd, lat, lon).alt - moonSetAltitude(jd);
+  }
+
   var SUN_SET_ALTITUDE = -0.8333; // refraction + solar semi-diameter
 
   /* ------------------------------------------------------- event root-finder */
@@ -344,9 +351,7 @@
   }
 
   function moonsetAfter(jdSunset, lat, lon, height) {
-    var f = function (t) {
-      return moonTopoAltitude(t, lat, lon, height) - moonSetAltitude(t);
-    };
+    var f = function (t) { return moonAboveSet(t, lat, lon); };
     if (f(jdSunset) <= 0) return null; // moon is already below the horizon
     return findSetting(f, jdSunset, 1.2, 8);
   }
@@ -601,6 +606,7 @@
     horizontal: horizontal,
     sunAltitude: sunAltitude,
     moonTopoAltitude: moonTopoAltitude,
+    moonAboveSet: moonAboveSet,
     sunsetFor: sunsetFor,
     moonsetAfter: moonsetAfter,
     newMoonForLunation: newMoonForLunation,
